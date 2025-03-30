@@ -2,9 +2,9 @@
 GROQ_API_KEY = "ELIMINADO"
 
 # Credenciales de conexión a NEO4J
-URI = "neo4j+s://2908cbb6.databases.neo4j.io"
-USER = "neo4j"
-PASSWORD = "ELIMINADO"
+NEO4J_URI = "neo4j+s://2908cbb6.databases.neo4j.io"
+NEO4J_USER = "neo4j"
+NEO4J_PASSWORD = "ELIMINADO"
 
 # keys.py
 SECRET_KEY = "ELIMINADO"
