@@ -10,3 +10,7 @@ PASSWORD = "ELIMINADO"
 SECRET_KEY = "ELIMINADO"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
+
+# azure
+CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=proyectodawalessandro;ELIMINADO;EndpointSuffix=core.windows.net"  # <-- reemplázala
+NOMBRE_CONTENEDOR = "daw"              # <-- pon el nombre real de tu contenedor
