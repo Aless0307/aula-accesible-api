@@ -1,16 +1,16 @@
 # Clave de API de GROQ
 GROQ_API_KEY = "ELIMINADO"
 
-# Credenciales de conexión a NEO4J
-NEO4J_URI = "neo4j+s://2908cbb6.databases.neo4j.io"
+# Credenciales de Neo4j local
+NEO4J_URI = "bolt://localhost:7687"
 NEO4J_USER = "neo4j"
 NEO4J_PASSWORD = "ELIMINADO"
 
-# keys.py
+# Configuración de JWT
 SECRET_KEY = "ELIMINADO"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-# azure
-CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=proyectodawalessandro;ELIMINADO;EndpointSuffix=core.windows.net"  # <-- reemplázala
-NOMBRE_CONTENEDOR = "daw"              # <-- pon el nombre real de tu contenedor
+# Azure Storage
+CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=proyectodawalessandro;ELIMINADO;EndpointSuffix=core.windows.net"
+NOMBRE_CONTENEDOR = "daw"
