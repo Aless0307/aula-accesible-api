@@ -15,4 +15,11 @@ soundfile==0.12.1
 pydub==0.25.1
 noisereduce==2.0.1
 resemblyzer==0.1.4
-boto3==1.34.34 
+boto3==1.34.34
+requests
+google-generativeai
+google-cloud-texttospeech
+insightface
+onnxruntime
+opencv-python-headless
+face-recognition

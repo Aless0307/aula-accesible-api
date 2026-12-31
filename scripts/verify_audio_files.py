@@ -3,7 +3,7 @@ import json
 import sys
 
 # Definir la ruta de los archivos de audio
-audio_dir = "/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_frontend/public/audio"
+audio_dir = os.getenv("AUDIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../daw_frontend/public/audio"))
 
 # Comprobar que el directorio existe
 if not os.path.exists(audio_dir):

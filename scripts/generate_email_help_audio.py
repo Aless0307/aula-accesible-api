@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 # Configuración de AWS Polly (ajusta según tu entorno)
-keys_dir = Path("/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_backend").resolve()
+keys_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(keys_dir))
 
 try:
@@ -28,7 +28,7 @@ except Exception as e:
     sys.exit(1)
 
 # Directorio de destino para el audio
-AUDIO_DIR = "/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_frontend/public/audio"
+AUDIO_DIR = os.getenv("AUDIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../daw_frontend/public/audio"))
 os.makedirs(AUDIO_DIR, exist_ok=True)
 
 # Texto del mensaje de ayuda para el correo electrónico

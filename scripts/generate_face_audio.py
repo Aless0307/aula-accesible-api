@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 # 📁 Directorio de donde importamos las claves AWS
-keys_dir = Path("/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_backend").resolve()
+keys_dir = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(keys_dir))
 from keys import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
 
@@ -16,7 +16,7 @@ face_capture_message = (
 )
 
 # 📂 Directorio de salida
-audio_dir = "/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_frontend/public/audio"
+audio_dir = os.getenv("AUDIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../daw_frontend/public/audio"))
 os.makedirs(audio_dir, exist_ok=True)
 print(f"✅ Directorio de audio creado o verificado: {audio_dir}")
 

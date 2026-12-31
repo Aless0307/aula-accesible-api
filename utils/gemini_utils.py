@@ -10,12 +10,9 @@ import re   # Necesario para limpiar la respuesta
 logger = logging.getLogger(__name__)
 
 # Configurar API Key (MEJOR desde variables de entorno)
-GEMINI_API_KEY = "ELIMINADO" 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 if not GEMINI_API_KEY:
     logger.warning("GEMINI_API_KEY no encontrada en variables de entorno.")
-    # Considera añadir una clave por defecto aquí SOLO para desarrollo local
-    # y con mucho cuidado de no subirla a repositorios públicos.
-    # GEMINI_API_KEY = "TU_CLAVE_GEMINI_AQUI"
 
 if GEMINI_API_KEY:
     try:

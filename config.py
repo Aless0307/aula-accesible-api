@@ -45,7 +45,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
 VOICE_SIMILARITY_THRESHOLD = float(os.getenv("VOICE_SIMILARITY_THRESHOLD", "0.85"))
 
 # Configuración de Azure Storage
-AZURE_STORAGE_CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=proyectodawalessandro;ELIMINADO;EndpointSuffix=core.windows.net"
+AZURE_STORAGE_CONNECTION_STRING = os.getenv("AZURE_STORAGE_CONNECTION_STRING")
 AZURE_CONTAINER_NAME = os.getenv("AZURE_CONTAINER_NAME", "daw")
 
 # Configuración de URLs
@@ -74,8 +74,7 @@ CORS_CONFIG = {
 }
 
 # Clave de API de GROQ
-DEFAULT_GROQ_KEY = "ELIMINADO"
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", DEFAULT_GROQ_KEY)
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 # Configuración de timeouts
 REQUEST_TIMEOUT = int(os.getenv("REQUEST_TIMEOUT", "30"))

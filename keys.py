@@ -1,22 +1,13 @@
-# Clave de API de GROQ
-GROQ_API_KEY = "ELIMINADO"
+"""Credenciales del proyecto. Se leen del entorno o de un archivo .env (ver .env.example)."""
+import os
 
-# Configuración de MongoDB
-MONGODB_URI = "ELIMINADO"
-DATABASE_NAME = "daw_proyecto"
+from dotenv import load_dotenv
 
-# Configuración de JWT
-SECRET_KEY = "ELIMINADO"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60
+load_dotenv()
 
-# Configuración de Azure Storage
-CONNECTION_STRING = "DefaultEndpointsProtocol=https;AccountName=dawproyecto;ELIMINADO;EndpointSuffix=core.windows.net"
-NOMBRE_CONTENEDOR = "dawproyecto"
+MONGODB_URI = os.getenv("MONGODB_URI")
+DATABASE_NAME = os.getenv("DATABASE_NAME", "daw")
 
-AWS_REGION = 'us-east-1'
-AWS_ACCESS_KEY_ID = "ELIMINADO"
-AWS_SECRET_ACCESS_KEY = "ELIMINADO"
-
-# Configuración de Groq
-GROQ_API_KEY = "ELIMINADO"
+AWS_REGION = os.getenv("AWS_REGION", "us-east-1")
+AWS_ACCESS_KEY_ID = os.getenv("AWS_ACCESS_KEY_ID")
+AWS_SECRET_ACCESS_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")

@@ -6,6 +6,7 @@ from bson import ObjectId
 from typing import Optional, Dict, List, Union, Annotated # Importa Annotated
 from datetime import datetime # Para el timestamp
 import logging
+import os
 import asyncio # Necesario para asyncio.to_thread para llamadas síncronas a DB
 
 # Importa cliente Google Cloud Text-to-Speech si lo usas (ya debe estar)
@@ -68,7 +69,7 @@ except Exception as e:
     mongo_client = None # Set a None si falla para verificar en endpoints
 
 # Instancia del cliente Google Cloud Text-to-Speech (asumiendo que ya la tienes e inicializaste)
-SERVICE_ACCOUNT_KEY_PATH = "/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_backend/scripts/daw-proyecto-458721-accdda2dde3a.json" # <-- Tu ruta exacta
+SERVICE_ACCOUNT_KEY_PATH = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "")
 
 # Instancia del cliente Google Cloud Text-to-Speech (inicializar al inicio del módulo)
 tts_client = None # Inicializar a None
@@ -77,7 +78,7 @@ credentials = None
 try:
     credentials = service_account.Credentials.from_service_account_file(SERVICE_ACCOUNT_KEY_PATH)
 
-    logger.info(f"Credenciales cargadas desde archivo type: {type(credentials)}, value: {credentials}")
+    logger.info(f"Credenciales cargadas desde archivo type: {type(credentials)}")
     # ----------------------------------------------------
     tts_client = texttospeech.TextToSpeechClient(credentials=credentials) # <-- ¡¡PASAR LA VARIABLE credentials!!
 

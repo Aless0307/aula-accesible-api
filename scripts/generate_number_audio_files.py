@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 # 1. Obtener la ruta del directorio que contiene keys.py
-keys_dir = Path("/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_backend").resolve()
+keys_dir = Path(__file__).resolve().parent.parent
 
 # 2. Agregar al path de Python
 sys.path.insert(0, str(keys_dir))
@@ -36,7 +36,7 @@ except Exception as e:
     sys.exit(1)
 
 # Crear directorio para los archivos de audio si no existe
-audio_dir = "/home/alessandro_hp/Documentos/Cursor/DAW_PROYECTO/daw_frontend/public/audio"
+audio_dir = os.getenv("AUDIO_DIR", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../daw_frontend/public/audio"))
 os.makedirs(audio_dir, exist_ok=True)
 print(f"✅ Directorio de audio creado o verificado: {audio_dir}")
 
