@@ -75,26 +75,26 @@ async def log_requests(request: Request, call_next):
     start_time = time.time()
     path = request.url.path
     method = request.method
-    logger.info(f"📥 {method} {path}")
+    logger.info(f"{method} {path}")
     timeout = 60
     if '/voice/' in path or '/login-voice' in path:
         timeout = 240
-        logger.info(f"⏱️ Timeout extendido a {timeout}s para ruta de voz")
+        logger.info(f"Timeout extendido a {timeout}s para ruta de voz")
     try:
         import asyncio
         async def process_request(): return await call_next(request)
         response = await asyncio.wait_for(process_request(), timeout=timeout)
         process_time = time.time() - start_time
-        logger.info(f"✅ {method} {path} completado en {process_time:.2f}s - Status: {response.status_code}")
+        logger.info(f"{method} {path} completado en {process_time:.2f}s - Status: {response.status_code}")
         return response
     except asyncio.TimeoutError:
         process_time = time.time() - start_time
-        logger.error(f"⏱️ Timeout en {method} {path} después de {process_time:.2f}s")
+        logger.error(f"Timeout en {method} {path} después de {process_time:.2f}s")
         return JSONResponse(status_code=504, content={"detail": "Timeout procesando la solicitud."})
     except Exception as e:
         process_time = time.time() - start_time
         error_msg = str(e)
-        logger.error(f"❌ Error en {method} {path}: {error_msg}", exc_info=True) # Añadir exc_info para más detalle
+        logger.error(f"Error en {method} {path}: {error_msg}", exc_info=True) # Añadir exc_info para más detalle
         # ... (manejo de error Azure existente) ...
         return JSONResponse(status_code=500, content={"detail": "Error interno del servidor."})
 

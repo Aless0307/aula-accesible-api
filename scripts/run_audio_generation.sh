@@ -18,7 +18,7 @@ python generate_audio_files.py
 
 # Verificar si la generación fue exitosa
 if [ $? -ne 0 ]; then
-    echo -e "${RED}❌ Error al generar los archivos de audio.${NC}"
+    echo -e "${RED}Error al generar los archivos de audio.${NC}"
     exit 1
 fi
 
@@ -28,9 +28,9 @@ python verify_audio_files.py
 
 # Verificar si la verificación fue exitosa
 if [ $? -ne 0 ]; then
-    echo -e "${RED}❌ Error al verificar los archivos de audio.${NC}"
+    echo -e "${RED}Error al verificar los archivos de audio.${NC}"
     exit 1
 fi
 
-echo -e "${GREEN}✅ Proceso completado. Los archivos de audio han sido generados y verificados correctamente.${NC}"
-echo -e "${GREEN}✅ Los archivos están disponibles en la carpeta ../daw_frontend/public/audio${NC}" 
+echo -e "${GREEN}Proceso completado. Los archivos de audio han sido generados y verificados correctamente.${NC}"
+echo -e "${GREEN}Los archivos están disponibles en la carpeta ../daw_frontend/public/audio${NC}" 

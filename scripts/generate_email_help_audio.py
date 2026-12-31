@@ -10,7 +10,7 @@ sys.path.insert(0, str(keys_dir))
 try:
     from keys import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
 except ImportError:
-    print("❌ No se pudieron importar las claves AWS. Usando valores predeterminados para pruebas.")
+    print("No se pudieron importar las claves AWS. Usando valores predeterminados para pruebas.")
     AWS_REGION = 'us-east-1'
     AWS_ACCESS_KEY_ID = 'test-key'
     AWS_SECRET_ACCESS_KEY = 'test-secret'
@@ -22,9 +22,9 @@ try:
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY
     )
-    print("✅ Cliente de AWS Polly inicializado correctamente.")
+    print("Cliente de AWS Polly inicializado correctamente.")
 except Exception as e:
-    print(f"❌ Error al inicializar cliente AWS Polly: {e}")
+    print(f"Error al inicializar cliente AWS Polly: {e}")
     sys.exit(1)
 
 # Directorio de destino para el audio
@@ -70,7 +70,7 @@ NEW_AUDIO_FILES = [
 
 for filename, text in NEW_AUDIO_FILES:
     audio_path = os.path.join(AUDIO_DIR, filename)
-    print(f"🔊 Generando audio: {audio_path}")
+    print(f"Generando audio: {audio_path}")
     try:
         response = polly_client.synthesize_speech(
             Text=text,
@@ -80,6 +80,6 @@ for filename, text in NEW_AUDIO_FILES:
         )
         with open(audio_path, 'wb') as f:
             f.write(response['AudioStream'].read())
-        print(f"✅ Audio generado correctamente: {audio_path}")
+        print(f"Audio generado correctamente: {audio_path}")
     except Exception as e:
-        print(f"❌ Error al generar el audio {filename}: {e}")
+        print(f"Error al generar el audio {filename}: {e}")

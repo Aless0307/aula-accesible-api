@@ -15,7 +15,7 @@ from keys import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
 # 4. Usar las variables/funciones
 
 if not AWS_ACCESS_KEY_ID or not AWS_SECRET_ACCESS_KEY:
-    print("⚠️  Advertencia: No se encontraron credenciales de AWS en las variables de entorno.")
+    print(" Advertencia: No se encontraron credenciales de AWS en las variables de entorno.")
     print("Se utilizarán credenciales de ejemplo para este script.")
     
     # Para propósitos de desarrollo solamente - NO usar en producción
@@ -30,9 +30,9 @@ try:
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY
     )
-    print("✅ Cliente de AWS Polly inicializado correctamente.")
+    print("Cliente de AWS Polly inicializado correctamente.")
 except Exception as e:
-    print(f"❌ Error al inicializar cliente AWS Polly: {e}")
+    print(f"Error al inicializar cliente AWS Polly: {e}")
     sys.exit(1)
 
 # Definir mensajes predefinidos
@@ -82,13 +82,13 @@ audio_messages = {
 # Crear directorio para los archivos de audio si no existe
 audio_dir = "daw_frontend/public/audio"
 os.makedirs(audio_dir, exist_ok=True)
-print(f"✅ Directorio de audio creado o verificado: {audio_dir}")
+print(f"Directorio de audio creado o verificado: {audio_dir}")
 
 # Guardar información de los archivos de audio
 audio_info = []
 
 # Generar archivos de audio
-print("🔊 Generando archivos de audio...")
+print("Generando archivos de audio...")
 success_count = 0
 total_count = len(audio_messages)
 
@@ -111,25 +111,25 @@ for key, text in audio_messages.items():
             
             # Verificar que el archivo se haya creado correctamente
             if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
-                print(f"✅ Archivo de audio generado: {output_file}")
+                print(f"Archivo de audio generado: {output_file}")
                 audio_info.append(key)
                 success_count += 1
             else:
-                print(f"❌ Error: El archivo {output_file} no se creó correctamente.")
+                print(f"Error: El archivo {output_file} no se creó correctamente.")
         else:
-            print(f"❌ Error: No se recibió AudioStream para el mensaje '{key}'.")
+            print(f"Error: No se recibió AudioStream para el mensaje '{key}'.")
     except Exception as e:
-        print(f"❌ Error al generar audio para '{key}': {e}")
+        print(f"Error al generar audio para '{key}': {e}")
 
 # Guardar información de los archivos de audio en un JSON
 audio_info_file = f"{audio_dir}/audio_info.json"
 with open(audio_info_file, 'w') as f:
     json.dump(audio_info, f)
-print(f"✅ Información de audio guardada en: {audio_info_file}")
+print(f"Información de audio guardada en: {audio_info_file}")
 
 # Mostrar resumen
-print(f"\n🎉 Generación de audio completada: {success_count}/{total_count} archivos generados exitosamente.")
+print(f"\nGeneración de audio completada: {success_count}/{total_count} archivos generados exitosamente.")
 if success_count < total_count:
-    print(f"⚠️  {total_count - success_count} archivos no pudieron ser generados.")
+    print(f" {total_count - success_count} archivos no pudieron ser generados.")
 else:
-    print("✅ Todos los archivos de audio se generaron correctamente.")
+    print("Todos los archivos de audio se generaron correctamente.")

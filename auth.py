@@ -259,7 +259,7 @@ async def register(
 
             # Verificar disponibilidad de Azure Storage si se va a subir una grabación
             if not await ensure_azure_storage():
-                logger.warning("⚠️ Azure Storage no está disponible. El usuario se registrará sin voz.")
+                logger.warning("Azure Storage no está disponible. El usuario se registrará sin voz.")
                 # No lanzamos excepción para permitir el registro sin voz
             else:
                 # Crear directorio temporal
@@ -273,7 +273,7 @@ async def register(
                     temp_voice_file = tmp.name
                     content = await voice_recording.read()
                     if not content:
-                        logger.error("❌ El archivo de voz está vacío")
+                        logger.error("El archivo de voz está vacío")
                         raise HTTPException(status_code=400, detail="El archivo de voz está vacío")
 
                     content_size = len(content)
@@ -286,10 +286,10 @@ async def register(
                     file_size = os.path.getsize(temp_voice_file)
                     logger.info(f"Tamaño del archivo guardado: {file_size} bytes")
                     if file_size == 0:
-                        logger.error("❌ El archivo guardado está vacío")
+                        logger.error("El archivo guardado está vacío")
                         raise HTTPException(status_code=400, detail="El archivo de voz guardado está vacío")
                 else:
-                    logger.error("❌ El archivo no se guardó correctamente")
+                    logger.error("El archivo no se guardó correctamente")
                     raise HTTPException(status_code=500, detail="Error al guardar el archivo de voz")
 
 
@@ -300,7 +300,7 @@ async def register(
                     voice_embedding = extract_embedding(temp_voice_file) # Extraer del archivo temporal
 
                     if voice_embedding is None:
-                        logger.warning("⚠️ No se pudo extraer el embedding de la voz. El usuario se registrará sin funcionalidad de voz.")
+                        logger.warning("No se pudo extraer el embedding de la voz. El usuario se registrará sin funcionalidad de voz.")
                         # No falla el registro, simplemente se crea el usuario sin embedding de voz
                     else:
                          # Aquí podrías decidir si guardar solo el último embedding o una lista
@@ -311,12 +311,12 @@ async def register(
                         # Subir a Azure Storage
                         voice_url = await upload_voice_recording(temp_voice_file, email)
                         if not voice_url:
-                            logger.error("❌ No se pudo subir la grabación a Azure Storage")
+                            logger.error("No se pudo subir la grabación a Azure Storage")
                             # Continuar sin URL de voz, pero con embedding
                         else:
-                            logger.info(f"📤 Archivo subido a Azure. URL: {voice_url}")
+                            logger.info(f"Archivo subido a Azure. URL: {voice_url}")
                 except Exception as e:
-                     logger.error(f"❌ Error durante el procesamiento o subida de voz: {str(e)}")
+                     logger.error(f"Error durante el procesamiento o subida de voz: {str(e)}")
                      # Considera si quieres lanzar una HTTPException aquí o simplemente loguear y continuar
                      # raise HTTPException(status_code=500, detail="Error al procesar o subir la grabación de voz")
 
@@ -333,7 +333,7 @@ async def register(
                 temp_face_file = tmp.name
                 content = await face_photo.read()
                 if not content:
-                     logger.error("❌ El archivo de foto está vacío")
+                     logger.error("El archivo de foto está vacío")
                      raise HTTPException(status_code=400, detail="El archivo de foto está vacío")
                 tmp.write(content)
                 logger.info(f"Foto de rostro guardada temporalmente: {temp_face_file}")
@@ -341,11 +341,11 @@ async def register(
             # Subir a Azure Storage
             face_url = await upload_face_photo(temp_face_file, email)
             if not face_url:
-                logger.error("❌ No se pudo subir la foto de rostro a Azure Storage")
+                logger.error("No se pudo subir la foto de rostro a Azure Storage")
                 # Considera si quieres lanzar una HTTPException aquí o simplemente loguear y continuar
                 # raise HTTPException(status_code=500, detail="Error al subir la foto de rostro")
             else:
-                logger.info(f"📤 Foto de rostro subida a Azure. URL: {face_url}")
+                logger.info(f"Foto de rostro subida a Azure. URL: {face_url}")
 
 
         # Crear usuario
@@ -362,7 +362,7 @@ async def register(
         )
 
         if success:
-            logger.info(f"✅ Usuario registrado exitosamente: {email}")
+            logger.info(f"Usuario registrado exitosamente: {email}")
             # Crear token de acceso
             access_token = create_access_token(data={"sub": email})
             return LoginResponse(
@@ -374,7 +374,7 @@ async def register(
                 face_url=face_url,
             )
         else:
-            logger.error(f"❌ Error al crear usuario en la base de datos: {email}")
+            logger.error(f"Error al crear usuario en la base de datos: {email}")
             raise HTTPException(status_code=500, detail="Error al crear el usuario")
 
 
@@ -383,7 +383,7 @@ async def register(
         raise
     except Exception as e:
         # Para otros errores, logueamos el stack trace y retornamos un 500
-        logger.error(f"❌ Error al registrar usuario: {str(e)}")
+        logger.error(f"Error al registrar usuario: {str(e)}")
         import traceback
         logger.error(f"Stack trace: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail="Error en el servidor")
@@ -392,15 +392,15 @@ async def register(
         if temp_voice_file and os.path.exists(temp_voice_file):
             try:
                 os.remove(temp_voice_file)
-                logger.debug(f"🧹 Archivo temporal de voz eliminado: {temp_voice_file}")
+                logger.debug(f"Archivo temporal de voz eliminado: {temp_voice_file}")
             except Exception as e:
-                logger.warning(f"⚠️ No se pudo eliminar archivo temporal de voz {temp_voice_file}: {str(e)}")
+                logger.warning(f"No se pudo eliminar archivo temporal de voz {temp_voice_file}: {str(e)}")
         if temp_face_file and os.path.exists(temp_face_file):
             try:
                 os.remove(temp_face_file)
-                logger.debug(f"🧹 Archivo temporal de foto eliminado: {temp_face_file}")
+                logger.debug(f"Archivo temporal de foto eliminado: {temp_face_file}")
             except Exception as e:
-                logger.warning(f"⚠️ No se pudo eliminar archivo temporal de foto {temp_face_file}: {str(e)}")
+                logger.warning(f"No se pudo eliminar archivo temporal de foto {temp_face_file}: {str(e)}")
 
 
 @router.post("/login", response_model=LoginResponse)
@@ -410,7 +410,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     """
     try:
         email = form_data.username  # En OAuth2PasswordRequestForm el email se envía como username
-        logger.info(f"🔑 Intento de inicio de sesión para: {email}")
+        logger.info(f"Intento de inicio de sesión para: {email}")
 
         # Hashear la contraseña
         hashed_password = hashlib.sha256(form_data.password.encode()).hexdigest()
@@ -420,7 +420,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
         # Asegúrate de que verify_user_credentials retorna un diccionario con 'email', 'username', 'voice_url', etc.
         user = mongo_client.verify_user_credentials(email, hashed_password)
         if not user:
-            logger.warning(f"❌ Credenciales incorrectas para: {email}")
+            logger.warning(f"Credenciales incorrectas para: {email}")
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Credenciales incorrectas",
@@ -434,7 +434,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
             expires_delta=access_token_expires
         )
 
-        logger.info(f"✅ Login exitoso para: {email}")
+        logger.info(f"Login exitoso para: {email}")
 
         return LoginResponse(
             access_token=access_token,
@@ -448,7 +448,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"❌ Error en el login: {str(e)}")
+        logger.error(f"Error en el login: {str(e)}")
         import traceback
         logger.error(f"Stack trace: {traceback.format_exc()}")
         raise HTTPException(
@@ -465,7 +465,7 @@ async def login_with_voice(
     temp_file = None
 
     try:
-        logger.info(f"🎤 Intento de login con voz para: {email}")
+        logger.info(f"Intento de login con voz para: {email}")
 
         # Verificar tamaño del archivo
         # Leer el contenido una vez para verificar el tamaño y luego usarlo
@@ -473,23 +473,23 @@ async def login_with_voice(
         content_size = len(content)
 
         if content_size > 15 * 1024 * 1024:  # 15MB
-            logger.warning(f"❌ Archivo demasiado grande: {content_size} bytes")
+            logger.warning(f"Archivo demasiado grande: {content_size} bytes")
             raise HTTPException(status_code=400, detail="El archivo de audio es demasiado grande (máximo 15MB)")
 
         if content_size == 0:
-            logger.warning("❌ Archivo vacío")
+            logger.warning("Archivo vacío")
             raise HTTPException(status_code=400, detail="El archivo de audio está vacío")
 
         # Buscar usuario por email
         # Asegúrate de que get_user_by_email retorna un diccionario
         user = mongo_client.get_user_by_email(email)
         if not user:
-            logger.warning(f"❌ Usuario no encontrado: {email}")
+            logger.warning(f"Usuario no encontrado: {email}")
             raise HTTPException(status_code=401, detail="Credenciales inválidas")
 
         # Verificar que el usuario tenga una voz registrada (URL o embeddings)
         if not user.get('voice_url') and not user.get('voice_embedding') and not user.get('voice_embeddings'):
-             logger.warning(f"⚠️ Usuario {email} no tiene datos de voz registrados")
+             logger.warning(f"Usuario {email} no tiene datos de voz registrados")
              raise HTTPException(status_code=400, detail="No hay datos de voz registrados para este usuario")
 
 
@@ -502,7 +502,7 @@ async def login_with_voice(
         with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{voice_recording.filename}") as tmp:
             temp_file = tmp.name
             tmp.write(content) # Escribir el contenido ya leído
-            logger.info(f"💾 Archivo de voz guardado: {temp_file} ({content_size} bytes)")
+            logger.info(f"Archivo de voz guardado: {temp_file} ({content_size} bytes)")
 
 
         # Importamos verify_voice (usando una instancia temporal del router) - Esto parece incorrecto.
@@ -523,7 +523,7 @@ async def login_with_voice(
             input_embedding = extract_embedding(temp_file)
 
             if input_embedding is None:
-                logger.warning("❌ No se pudo extraer el embedding de la voz del audio recibido.")
+                logger.warning("No se pudo extraer el embedding de la voz del audio recibido.")
                 raise HTTPException(
                     status_code=400,
                     detail="No se pudo procesar el audio. Intente nuevamente en un entorno más silencioso."
@@ -570,18 +570,18 @@ async def login_with_voice(
 
             # Si no se encontró ningún embedding almacenado válido
             if not processed_stored_embeddings:
-                 logger.warning(f"⚠️ Usuario {email} no tiene embeddings de voz válidos almacenados.")
+                 logger.warning(f"Usuario {email} no tiene embeddings de voz válidos almacenados.")
                  raise HTTPException(status_code=400, detail="No hay datos de voz válidos registrados para este usuario")
 
 
             # Verificar si la voz coincide (usando el mejor resultado de similitud)
             # Asegúrate de que VOICE_SIMILARITY_THRESHOLD esté importado y sea un valor numérico
             if not is_match or best_similarity < VOICE_SIMILARITY_THRESHOLD:
-                logger.warning(f"❌ Similitud insuficiente: {best_similarity:.2f} < {VOICE_SIMILARITY_THRESHOLD}")
+                logger.warning(f"Similitud insuficiente: {best_similarity:.2f} < {VOICE_SIMILARITY_THRESHOLD}")
                 raise HTTPException(status_code=401, detail="La voz no coincide")
 
             # Si llegamos aquí, la voz coincide
-            logger.info(f"✅ Login exitoso para {email} con similitud {best_similarity:.2f}")
+            logger.info(f"Login exitoso para {email} con similitud {best_similarity:.2f}")
 
             # Crear token
             access_token = create_access_token(data={"sub": email})
@@ -599,7 +599,7 @@ async def login_with_voice(
         except HTTPException:
             raise
         except Exception as e:
-            logger.error(f"❌ Error durante el procesamiento o comparación de voz: {str(e)}")
+            logger.error(f"Error durante el procesamiento o comparación de voz: {str(e)}")
             import traceback
             logger.error(f"Stack trace: {traceback.format_exc()}")
             raise HTTPException(
@@ -610,7 +610,7 @@ async def login_with_voice(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"❌ Error general en login con voz: {str(e)}")
+        logger.error(f"Error general en login con voz: {str(e)}")
         import traceback
         logger.error(f"Stack trace: {traceback.format_exc()}")
         raise HTTPException(
@@ -622,9 +622,9 @@ async def login_with_voice(
         if temp_file and os.path.exists(temp_file):
             try:
                 os.remove(temp_file)
-                logger.debug(f"🧹 Archivo temporal de voz eliminado: {temp_file}")
+                logger.debug(f"Archivo temporal de voz eliminado: {temp_file}")
             except Exception as e:
-                logger.warning(f"⚠️ No se pudo eliminar archivo temporal de voz {temp_file}: {str(e)}")
+                logger.warning(f"No se pudo eliminar archivo temporal de voz {temp_file}: {str(e)}")
 
 
 @router.get("/me", response_model=LoginResponse)
@@ -650,33 +650,33 @@ async def login_face(
     temp_file_registered = None
 
     try:
-        logger.info(f"📸 Intento de login con foto para: {email}")
+        logger.info(f"Intento de login con foto para: {email}")
 
         # Verificar tamaño del archivo
         content = await face_photo.read()
         content_size = len(content)
 
         if content_size > 5 * 1024 * 1024:  # 5MB
-            logger.warning(f"❌ Archivo demasiado grande: {content_size} bytes")
+            logger.warning(f"Archivo demasiado grande: {content_size} bytes")
             raise HTTPException(status_code=400, detail="La foto es demasiado grande (máximo 5MB)")
 
         if content_size == 0:
-            logger.warning("❌ Archivo vacío")
+            logger.warning("Archivo vacío")
             raise HTTPException(status_code=400, detail="La foto está vacía")
 
         # Buscar usuario por email
         # Asegúrate de que get_user_by_email retorna un diccionario
         user = mongo_client.get_user_by_email(email)
         if not user:
-            logger.warning(f"❌ Usuario no encontrado: {email}")
+            logger.warning(f"Usuario no encontrado: {email}")
             raise HTTPException(status_code=401, detail="Credenciales inválidas")
 
         # Verificar que el usuario tenga una foto registrada
         if not user.get('face_url'):
-            logger.warning(f"⚠️ Usuario {email} no tiene foto registrada")
+            logger.warning(f"Usuario {email} no tiene foto registrada")
             raise HTTPException(status_code=400, detail="No hay foto registrada para este usuario")
 
-        logger.info(f"🔍 Face URL del usuario: {user['face_url']}")
+        logger.info(f"Face URL del usuario: {user['face_url']}")
 
         # Crear directorio temporal
         temp_dir = "./temp_files"
@@ -692,15 +692,15 @@ async def login_face(
         # Descargar la foto registrada
         temp_file_registered = download_image(user['face_url'])
         if not temp_file_registered or not os.path.exists(temp_file_registered):
-            logger.error(f"❌ No se pudo descargar o encontrar la foto registrada para {email}")
+            logger.error(f"No se pudo descargar o encontrar la foto registrada para {email}")
             raise HTTPException(status_code=500, detail="Error al descargar la foto registrada")
 
-        logger.info("🔄 Iniciando comparación facial...")
+        logger.info("Iniciando comparación facial...")
 
         # Realizar la comparación facial
         match, similarity, exec_time = compare_faces_arcface(temp_file_received, temp_file_registered)
 
-        logger.info(f"📊 Resultados de la comparación:")
+        logger.info(f"Resultados de la comparación:")
         logger.info(f"   - Coincidencia: {match}")
         logger.info(f"   - Similitud: {similarity:.2f}%")
         logger.info(f"   - Tiempo de ejecución: {exec_time:.2f} segundos")
@@ -716,7 +716,7 @@ async def login_face(
         if match:
             # Generar token de acceso
             access_token = create_access_token(data={"sub": email})
-            logger.info(f"✅ Login exitoso para: {email}")
+            logger.info(f"Login exitoso para: {email}")
             # Asegúrate de que user es un diccionario y contiene los campos necesarios
             return LoginResponse(
                 access_token=access_token,
@@ -727,7 +727,7 @@ async def login_face(
                 face_url=user.get("face_url")
             )
         else:
-            logger.warning(f"❌ Autenticación facial fallida para: {email}")
+            logger.warning(f"Autenticación facial fallida para: {email}")
             raise HTTPException(
                 status_code=401,
                 detail="La autenticación facial falló. Las caras no coinciden."
@@ -736,7 +736,7 @@ async def login_face(
     except HTTPException:
         raise
     except Exception as e:
-        logger.error(f"❌ Error en login con foto: {str(e)}")
+        logger.error(f"Error en login con foto: {str(e)}")
         import traceback
         logger.error(f"Stack trace: {traceback.format_exc()}")
         raise HTTPException(
@@ -748,15 +748,15 @@ async def login_face(
         if temp_file_received and os.path.exists(temp_file_received):
             try:
                 os.remove(temp_file_received)
-                logger.debug(f"🧹 Archivo temporal de foto recibida eliminado: {temp_file_received}")
+                logger.debug(f"Archivo temporal de foto recibida eliminado: {temp_file_received}")
             except Exception as e:
-                logger.warning(f"⚠️ No se pudo eliminar archivo temporal de foto recibida {temp_file_received}: {str(e)}")
+                logger.warning(f"No se pudo eliminar archivo temporal de foto recibida {temp_file_received}: {str(e)}")
         if temp_file_registered and os.path.exists(temp_file_registered):
             try:
                 os.remove(temp_file_registered)
-                logger.debug(f"🧹 Archivo temporal de foto registrada eliminado: {temp_file_registered}")
+                logger.debug(f"Archivo temporal de foto registrada eliminado: {temp_file_registered}")
             except Exception as e:
-                logger.warning(f"⚠️ No se pudo eliminar archivo temporal de foto registrada {temp_file_registered}: {str(e)}")
+                logger.warning(f"No se pudo eliminar archivo temporal de foto registrada {temp_file_registered}: {str(e)}")
 
 
 # --- ENDPOINT CORREGIDO user_by_email ---
@@ -766,12 +766,12 @@ async def user_by_email(email: str):
     Obtiene los datos básicos de un usuario por su email.
     Retorna el ID del usuario como string.
     """
-    logger.info(f"📥 GET /auth/user_by_email para email: {email}")
+    logger.info(f"GET /auth/user_by_email para email: {email}")
     # Asumimos que mongo_client.get_user_by_email retorna un DICCIONARIO de PyMongo
     user_document = mongo_client.get_user_by_email(email)
 
     if not user_document:
-        logger.warning(f"❌ Usuario no encontrado para email: {email}")
+        logger.warning(f"Usuario no encontrado para email: {email}")
         # FastAPI maneja esta excepción y retorna un 404
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
 
@@ -785,7 +785,7 @@ async def user_by_email(email: str):
     # ------------------------------------
 
 
-    logger.info(f"✅ Usuario encontrado y listo para serializar: {email}")
+    logger.info(f"Usuario encontrado y listo para serializar: {email}")
     # Return the potentially modified dictionary
     # Pydantic will still validate against UserResponseModel,
     # but _id should now be a string, matching the 'id: str' field.

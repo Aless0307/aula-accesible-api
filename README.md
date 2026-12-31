@@ -1,6 +1,6 @@
-# Plataforma para personas ciegas · Servidor
+# Plataforma accesible · Servidor
 
-<img src="docs/banner.svg" width="100%" alt="Plataforma para personas ciegas: se entra con la voz, el rostro o una contraseña en braille.">
+<img src="docs/banner.svg" width="100%" alt="Plataforma para personas ciegas: acceso por voz, rostro o contraseña en braille.">
 
 <p>
 <img src="docs/tec/fastapi.svg" height="36" alt="FastAPI">
@@ -13,39 +13,45 @@
 <img src="docs/tec/azure.svg" height="36" alt="Azure">
 </p>
 
-El servidor de una web para que personas ciegas practiquen lógica de programación. La página lee el problema en voz alta, la persona responde hablando y una IA le explica qué estuvo bien, qué falló y le pone calificación.
+## Descripción
 
-La interfaz está en [daw_frontend](https://github.com/Aless0307/daw_frontend).
+Servidor de una plataforma web para que personas ciegas practiquen lógica de programación. El sistema lee cada problema en voz alta, recibe la respuesta hablada y la evalúa con un modelo de lenguaje, que devuelve una explicación y una calificación.
 
-## Cómo se inicia sesión sin ver la pantalla
+La interfaz se encuentra en [plataforma-accesible-frontend](https://github.com/Aless0307/plataforma-accesible-frontend).
 
-| Forma | Qué hace el servidor |
+## Métodos de autenticación
+
+| Método | Procesamiento en el servidor |
 |:--|:--|
-| Voz | Limpia el ruido, convierte el audio en un vector con Resemblyzer y lo compara con el del registro |
-| Rostro | Obtiene el vector de la cara con InsightFace y lo compara con el guardado |
-| Contraseña en braille | La página traduce los puntos a letras y aquí se valida como una contraseña normal |
+| Voz | Reducción de ruido, obtención de un vector con Resemblyzer y comparación con el registrado |
+| Rostro | Obtención de un vector facial con InsightFace y comparación con el registrado |
+| Contraseña en braille | Validación de la contraseña que la interfaz traduce a partir de los puntos dictados |
 
-En los tres casos se entrega un JWT. Las fotos y grabaciones se guardan en Azure Blob Storage.
+Los tres métodos entregan un token JWT. Las fotografías y grabaciones se almacenan en Azure Blob Storage.
 
-## Estructura
+## Estructura del proyecto
 
-| Archivo | Contenido |
+| Ruta | Contenido |
 |:--|:--|
 | `auth.py` | Registro e inicio de sesión |
-| `voice_processing.py` | Limpieza del audio y comparación de voces |
-| `face_model.py` | Reconocimiento de rostro |
-| `routers/logic.py` | Problemas, lectura en voz alta y calificación |
-| `utils/gemini_utils.py` | Evaluación de las respuestas con Gemini |
-| `scripts/` | Generan los audios que usa la página |
+| `voice_processing.py` | Procesamiento y comparación de voz |
+| `face_model.py` | Reconocimiento facial |
+| `routers/logic.py` | Problemas, lectura en voz alta y evaluación |
+| `utils/gemini_utils.py` | Evaluación de respuestas con Gemini |
+| `scripts/` | Generación de los audios de la interfaz |
 
-## Cómo correrlo
+## Instalación
 
-Requiere Python 3.11 y `ffmpeg`.
+Requisitos: Python 3.11 y `ffmpeg`.
 
 ```bash
-cp .env.example .env        # llena tus claves
+cp .env.example .env
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8003
 ```
 
-También hay un `Dockerfile`. El servidor que estaba en Railway ya no está activo.
+El repositorio incluye un `Dockerfile`. Actualmente el servicio no está publicado.
+
+## Autor
+
+Alessandro Atilano Hernández · [GitHub](https://github.com/Aless0307)

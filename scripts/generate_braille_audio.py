@@ -14,7 +14,7 @@ sys.path.insert(0, str(keys_dir))
 try:
     from keys import AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY
 except ImportError:
-    print("❌ No se pudieron importar las claves AWS. Usando valores predeterminados para pruebas.")
+    print("No se pudieron importar las claves AWS. Usando valores predeterminados para pruebas.")
     AWS_REGION = 'us-east-1'
     AWS_ACCESS_KEY_ID = 'test-key'
     AWS_SECRET_ACCESS_KEY = 'test-secret'
@@ -27,15 +27,15 @@ try:
         aws_access_key_id=AWS_ACCESS_KEY_ID,
         aws_secret_access_key=AWS_SECRET_ACCESS_KEY
     )
-    print("✅ Cliente de AWS Polly inicializado correctamente.")
+    print("Cliente de AWS Polly inicializado correctamente.")
 except Exception as e:
-    print(f"❌ Error al inicializar cliente AWS Polly: {e}")
+    print(f"Error al inicializar cliente AWS Polly: {e}")
     sys.exit(1)
 
 # Crear directorio para los archivos de audio si no existe
 audio_dir = "daw_frontend/public/audio/braille"
 os.makedirs(audio_dir, exist_ok=True)
-print(f"✅ Directorio de audio para braille creado o verificado: {audio_dir}")
+print(f"Directorio de audio para braille creado o verificado: {audio_dir}")
 
 # Definir el mapeo braille
 braille_map = {
@@ -69,7 +69,7 @@ def get_dots_description(dots_str):
         return f"puntos {initial_dots} y {last_dot}"
 
 # Crear archivos de audio para cada carácter braille
-print("🔊 Generando archivos de audio para caracteres braille...")
+print("Generando archivos de audio para caracteres braille...")
 success_count = 0
 total_count = len(braille_map)
 
@@ -100,12 +100,12 @@ for dots, char in braille_map.items():
                 file.write(response["AudioStream"].read())
             
             if os.path.exists(output_file_info) and os.path.getsize(output_file_info) > 0:
-                print(f"✅ Archivo de audio generado: {output_file_info}")
+                print(f"Archivo de audio generado: {output_file_info}")
                 success_count += 1
             else:
-                print(f"❌ Error: El archivo {output_file_info} no se creó correctamente.")
+                print(f"Error: El archivo {output_file_info} no se creó correctamente.")
         else:
-            print(f"❌ Error: No se recibió AudioStream para '{file_base}_info'.")
+            print(f"Error: No se recibió AudioStream para '{file_base}_info'.")
             
         # Archivo para confirmar puntos (sin mencionar el carácter)
         output_file_char = f"{audio_dir}/{file_base}.mp3"
@@ -127,15 +127,15 @@ for dots, char in braille_map.items():
                 file.write(response["AudioStream"].read())
             
             if os.path.exists(output_file_char) and os.path.getsize(output_file_char) > 0:
-                print(f"✅ Archivo de audio generado: {output_file_char}")
+                print(f"Archivo de audio generado: {output_file_char}")
                 success_count += 1
             else:
-                print(f"❌ Error: El archivo {output_file_char} no se creó correctamente.")
+                print(f"Error: El archivo {output_file_char} no se creó correctamente.")
         else:
-            print(f"❌ Error: No se recibió AudioStream para '{file_base}'.")
+            print(f"Error: No se recibió AudioStream para '{file_base}'.")
             
     except Exception as e:
-        print(f"❌ Error al generar audio para '{dots}' ({char}): {e}")
+        print(f"Error al generar audio para '{dots}' ({char}): {e}")
 
 # Crear audios adicionales para el resumen de contraseña
 summary_texts = {
@@ -162,19 +162,19 @@ for key, text in summary_texts.items():
                 file.write(response["AudioStream"].read())
             
             if os.path.exists(output_file) and os.path.getsize(output_file) > 0:
-                print(f"✅ Archivo de audio generado: {output_file}")
+                print(f"Archivo de audio generado: {output_file}")
                 success_count += 1
             else:
-                print(f"❌ Error: El archivo {output_file} no se creó correctamente.")
+                print(f"Error: El archivo {output_file} no se creó correctamente.")
         else:
-            print(f"❌ Error: No se recibió AudioStream para '{key}'.")
+            print(f"Error: No se recibió AudioStream para '{key}'.")
     except Exception as e:
-        print(f"❌ Error al generar audio para '{key}': {e}")
+        print(f"Error al generar audio para '{key}': {e}")
 
 # Mostrar resumen
 total_count = len(braille_map) * 2 + len(summary_texts)  # Cada carácter tiene 2 archivos + audios de resumen
-print(f"\n🎉 Generación de audio completada: {success_count}/{total_count} archivos generados exitosamente.")
+print(f"\nGeneración de audio completada: {success_count}/{total_count} archivos generados exitosamente.")
 if success_count < total_count:
-    print(f"⚠️  {total_count - success_count} archivos no pudieron ser generados.")
+    print(f" {total_count - success_count} archivos no pudieron ser generados.")
 else:
-    print("✅ Todos los archivos de audio se generaron correctamente.") 
+    print("Todos los archivos de audio se generaron correctamente.") 
