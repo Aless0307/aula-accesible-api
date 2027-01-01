@@ -13,13 +13,13 @@
 <img src="docs/tec/azure.svg" height="36" alt="Azure">
 </p>
 
-[![Pruebas](https://github.com/Aless0307/plataforma-accesible-backend/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Aless0307/plataforma-accesible-backend/actions/workflows/pruebas.yml)
+[![Pruebas](https://github.com/Aless0307/aula-accesible-api/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Aless0307/aula-accesible-api/actions/workflows/pruebas.yml)
 
 ## Descripción
 
 Servidor de una plataforma web para que personas ciegas practiquen lógica de programación. El sistema lee cada problema en voz alta, recibe la respuesta hablada y la evalúa con un modelo de lenguaje, que devuelve una explicación y una calificación.
 
-La interfaz se encuentra en [plataforma-accesible-frontend](https://github.com/Aless0307/plataforma-accesible-frontend).
+La interfaz se encuentra en [aula-accesible-web](https://github.com/Aless0307/aula-accesible-web).
 
 ## Métodos de autenticación
 
