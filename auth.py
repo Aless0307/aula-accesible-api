@@ -155,9 +155,10 @@ def preprocess_image(image):
 
 # ------------------ ARCFACE COMPARISON ------------------ #
 def compare_faces_arcface(image_path1, image_path2, threshold=0.65):
+    """Devuelve (coincide, similitud, duración). Si falta un rostro: (False, None, None)."""
     if not os.path.exists(image_path1) or not os.path.exists(image_path2):
         logger.error("One or both image files do not exist")
-        return "One or both image files do not exist", None, None
+        return False, None, None
 
     start_time = time.time()
 
@@ -166,7 +167,7 @@ def compare_faces_arcface(image_path1, image_path2, threshold=0.65):
 
     if img1 is None or img2 is None:
         logger.error("Error loading one or both images")
-        return "Error loading one or both images", None, None
+        return False, None, None
 
     img1_rgb = cv2.cvtColor(img1, cv2.COLOR_BGR2RGB)
     img2_rgb = cv2.cvtColor(img2, cv2.COLOR_BGR2RGB)
@@ -184,14 +185,14 @@ def compare_faces_arcface(image_path1, image_path2, threshold=0.65):
 
     if not faces1 or not faces2:
         logger.warning("No faces detected in one or both images")
-        return "No faces detected in one or both images", None, None
+        return False, None, None
 
     embedding1 = faces1[0].embedding
     embedding2 = faces2[0].embedding
 
     cosine_sim = np.dot(embedding1, embedding2) / (np.linalg.norm(embedding1) * np.linalg.norm(embedding2))
     similarity_percentage = cosine_sim * 100
-    match = cosine_sim >= threshold
+    match = bool(cosine_sim >= threshold)
 
     execution_time = time.time() - start_time
     logger.debug(f"Face comparison done in {execution_time:.4f} seconds")
@@ -252,6 +253,7 @@ async def register(
         voice_embedding = None
         voice_embeddings = None # Considera si quieres almacenar múltiples embeddings al registrar
         voice_url = None
+        face_url = None
 
         if voice_recording:
             logger.info("Procesando grabación de voz")
@@ -688,6 +690,9 @@ async def login_face(
 
         # Realizar la comparación facial
         match, similarity, exec_time = compare_faces_arcface(temp_file_received, temp_file_registered)
+
+        if similarity is None:
+            raise HTTPException(status_code=400, detail="No se detectó un rostro en la foto. Intenta de nuevo.")
 
         logger.info(f"Resultados de la comparación:")
         logger.info(f"   - Coincidencia: {match}")
