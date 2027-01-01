@@ -1,4 +1,4 @@
-# utils/gemini_utils.py (o donde esté definida la función)
+import asyncio
 
 import google.generativeai as genai
 import os
@@ -88,15 +88,8 @@ async def get_gemini_feedback(problem_text: str, user_answer: str) -> dict | Non
 
         logger.info("Generando contenido con Gemini...")
 
-        # --- IMPORTANTE: LLAMADA A GEMINI ---
-        # La función model.generate_content ES SÍNCRONA en la librería actual.
-        # Por lo tanto, DEBE ser llamada usando asyncio.to_thread DESDE EL ROUTER (endpoint).
-        # La firma de ESTA función (get_gemini_feedback) puede ser 'def' normal, no necesita 'async def'.
-        # Si la dejas como 'async def', la llamada en el router DEBE seguir siendo
-        # await asyncio.to_thread(get_gemini_feedback, ...) porque la operación interna bloquea.
-        # Vamos a mantenerla async por ahora, pero recuerda cómo llamarla desde el router.
-        response = model.generate_content(prompt)
-        # --- FIN LLAMADA A GEMINI ---
+        # La llamada es síncrona; en otro hilo no detiene las demás peticiones
+        response = await asyncio.to_thread(model.generate_content, prompt)
 
 
         raw_text = response.text.strip()
