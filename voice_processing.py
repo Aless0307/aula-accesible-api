@@ -19,6 +19,7 @@ from config import (
 from mongodb_client import MongoDBClient
 from scipy.spatial.distance import cosine
 from azure_storage import upload_voice_recording
+from utils.auth_utils import get_current_user
 from pydub import AudioSegment
 from pydub.silence import split_on_silence
 import noisereduce as nr
@@ -860,7 +861,7 @@ async def compare_voice_samples(
 async def register_voice(
     voice_recording: UploadFile = File(...),
     background_tasks: BackgroundTasks = None,
-    current_user: dict = None
+    current_user: dict = Depends(get_current_user)
 ):
     """
     Registra una nueva muestra de voz para el usuario
@@ -875,15 +876,6 @@ async def register_voice(
     temp_file_path = None
     
     try:
-        # Si no se proporcionó el usuario, importamos y usamos get_current_user
-        if current_user is None:
-            # Importar localmente para evitar importación circular
-            from utils.auth_utils import get_current_user
-            from fastapi import Depends
-            
-            # Si estamos en una solicitud real, esto se resolverá correctamente
-            current_user = Depends(get_current_user)
-        
         logger.info(f"Registrando nueva voz para: {current_user['email']}")
         
         # Guardar archivo temporalmente
