@@ -95,4 +95,4 @@ Las pruebas sustituyen los modelos y los servicios externos, por lo que no requi
 
 ## Autor
 
-Alessandro Atilano Hernández · [GitHub](https://github.com/Aless0307)
+Alessandro Atilano Hernández · 2025 · [GitHub](https://github.com/Aless0307)
