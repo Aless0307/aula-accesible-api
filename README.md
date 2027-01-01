@@ -72,7 +72,7 @@ pip install -r pruebas/requirements.txt
 pytest pruebas
 ```
 
-Las pruebas sustituyen los modelos y los servicios externos, por lo que no requieren credenciales. Comprueban la protección de las rutas, el vencimiento de la sesión, el cálculo del progreso, los archivos temporales y la interpretación de las respuestas de Gemini.
+Las pruebas sustituyen los modelos y los servicios externos, por lo que no requieren credenciales. Comprueban el registro, el acceso con el rostro, la protección de las rutas, el vencimiento de la sesión, el cálculo del progreso, los archivos temporales y la interpretación de las respuestas de Gemini.
 
 ## Estructura
 
