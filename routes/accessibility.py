@@ -29,7 +29,7 @@ async def synthesize_speech(request: TextToSpeechRequest):
             Text=request.text,
             OutputFormat='mp3',
             VoiceId='Mia',  # Voz en Español México (Neural)
-            Engine='neural',  # Asegúrate de usar la voz neural
+            Engine='neural',
         )
 
         return StreamingResponse(

@@ -18,9 +18,9 @@ from mongodb_client import MongoDBClient
 # Importa tu dependencia de autenticación
 from utils.auth_utils import get_current_user
 
-from models.logic import UserProgressResponse, DifficultyProgress, ProblemResponse, NoProblemResponse, FeedbackResponse, TTSTextRequest # Asegúrate de que FeedbackResponse esté en models.logic
+from models.logic import UserProgressResponse, DifficultyProgress, ProblemResponse, NoProblemResponse, FeedbackResponse, TTSTextRequest
 
-from google.oauth2 import service_account # Asegúrate de que esto esté importado
+from google.oauth2 import service_account
 
 import logging
 
@@ -28,13 +28,8 @@ logger = logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 # --- Configuración para el LLM (Gemini) ---
-# Necesitas una función que llame a la API de Gemini.
-# Supondremos que tienes un archivo como utils/gemini_utils.py
 # con una función get_gemini_feedback(problem_text: str, user_answer: str) -> Dict[str, Any] (o None si falla).
-# Esta función debería llamar a la API de Gemini con un prompt adecuado.
 try:
-    # ASEGÚRATE de que la ruta de importación sea correcta para tu proyecto
-    # y que el archivo utils/gemini_utils.py exista y tenga la función get_gemini_feedback
     from utils.gemini_utils import get_gemini_feedback
     GEMINI_AVAILABLE = True
     logger.info("Módulo gemini_utils importado correctamente.")
@@ -80,7 +75,7 @@ try:
 
     logger.info(f"Credenciales cargadas desde archivo type: {type(credentials)}")
     # ----------------------------------------------------
-    tts_client = texttospeech.TextToSpeechClient(credentials=credentials) # <-- ¡¡PASAR LA VARIABLE credentials!!
+    tts_client = texttospeech.TextToSpeechClient(credentials=credentials)
 
     logger.info(f"Cliente Google Cloud Text-to-Speech inicializado usando archivo explícito: {SERVICE_ACCOUNT_KEY_PATH}")
 
@@ -184,10 +179,8 @@ async def get_logic_problem(
 # --- Endpoint POST /tts 
 @router.post("/tts")
 async def text_to_speech(
-    # --- CAMBIO AQUÍ ---
     # Ahora FastAPI espera un cuerpo JSON que coincida con el modelo TTSTextRequest
-    request_data: TTSTextRequest, # <-- Usamos el modelo Pydantic para el cuerpo
-    # --- FIN CAMBIO ---
+    request_data: TTSTextRequest,
     current_user: Annotated[dict, Depends(get_current_user)] # Proteger el endpoint
 ):
     if not tts_client:
@@ -195,7 +188,7 @@ async def text_to_speech(
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Servicio de voz no disponible en el servidor.")
 
     # Obtener el texto del objeto recibido del frontend
-    text = request_data.text # <-- Acceder al texto desde el objeto request_data
+    text = request_data.text
 
     if not text: # Esta verificación aún es útil si el modelo permitiera texto vacío, pero el modelo BaseModel no lo permite por defecto
         logger.warning(f"Solicitud /tts con texto vacío de usuario {current_user.get('email', 'N/A')}")
@@ -231,7 +224,7 @@ async def text_to_speech(
 # REQUIERE que add_solved_exercise en mongodb_client.py funcione correctamente.
 @router.post(
     "/submit_answer",
-    # Asumiendo que models/logic.py tiene un modelo FeedbackResponse
+
     # con al menos 'analysis' (str) y 'grade' (int o float).
     # Ejemplo: class FeedbackResponse(BaseModel): analysis: str; grade: int
     response_model=FeedbackResponse,
@@ -265,7 +258,7 @@ async def submit_user_answer(
     logger.debug(f"Respuesta recibida: '{user_answer}'")
 
     # 2. Obtener el problema original de la DB (necesario para el prompt del LLM)
-    # Asumiendo que tienes un método get_problem_by_id(problem_id_obj) en mongo_client
+
     try:
         # Si get_problem_by_id es síncrono (PyMongo), usa asyncio.to_thread
         # Si es async (Motor), quita await asyncio.to_thread
@@ -387,7 +380,7 @@ async def submit_user_answer(
     save_error = False
     try:
         # Llamar al método add_solved_exercise de MongoDBClient para guardar
-        # Asumiendo que add_solved_exercise es síncrono (PyMongo), usar asyncio.to_thread
+
         # Si es async (Motor), quitar await asyncio.to_thread
         update_result = await asyncio.to_thread(mongo_client.add_solved_exercise, user_id, submission_data)
 
@@ -425,7 +418,6 @@ async def submit_user_answer(
     # Retornar FeedbackResponse(analysis=..., grade=...)
     return FeedbackResponse(analysis=llm_analysis, grade=llm_grade)
 
-# Asegúrate de que tu modelo FeedbackResponse esté definido en models/logic.py
 # Ejemplo:
 # from pydantic import BaseModel
 # class FeedbackResponse(BaseModel):

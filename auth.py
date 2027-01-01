@@ -5,15 +5,12 @@ from datetime import timedelta
 from typing import Optional, Dict, List # Importar List si voice_embeddings es una lista
 import logging
 import hashlib
+import re
 import os
 from utils.auth_utils import create_access_token, get_current_user
-# Asegúrate de que la importación de MongoDBClient sea correcta para tu estructura de proyecto
 from mongodb_client import MongoDBClient
-# Asegúrate de que las importaciones de voice_processing sean correctas
 from voice_processing import extract_embedding, compare_voices, verify_voice, preprocess_audio
-# Asegúrate de que las importaciones de azure_storage sean correctas
 from azure_storage import upload_voice_recording, download_voice_recording, ensure_azure_storage, upload_face_photo
-# Asegúrate de que la importación de config sea correcta
 from config import (
     SECRET_KEY,
     ACCESS_TOKEN_EXPIRE_MINUTES,
@@ -27,7 +24,6 @@ from pydantic import BaseModel, Field
 from bson import ObjectId # Necesario para la serialización de ObjectId
 from fastapi.middleware.cors import CORSMiddleware # Importar CORSMiddleware
 
-# Otras importaciones que ya tenías
 import librosa
 import numpy as np
 import face_recognition
@@ -35,7 +31,6 @@ import cv2
 import time
 import warnings
 import onnxruntime as ort
-# Asegúrate de que la importación de face_model sea correcta
 from face_model import face_analyzer
 import contextlib
 import io
@@ -109,7 +104,7 @@ class UserResponseModel(BaseModel):
 
     # Añade aquí los otros campos del usuario que quieres retornar
     email: str
-    username: Optional[str] = None # Asumiendo que username puede ser opcional
+    username: Optional[str] = None
 
     # Añade otros campos si tu documento de usuario los tiene y quieres retornarlos
     # voice_url: Optional[str] = None
@@ -222,6 +217,12 @@ def download_image(url):
         logger.error(f"Error downloading image: {str(e)}")
         return None
 
+def extension_segura(nombre: str | None, predeterminada: str) -> str:
+    """Conserva solo la extensión del archivo recibido, si tiene un formato válido."""
+    extension = os.path.splitext(nombre or "")[1].lower()
+    return extension if re.fullmatch(r"\.[a-z0-9]{1,5}", extension) else predeterminada
+
+
 @router.post("/register", response_model=LoginResponse)
 async def register(
     email: str = Form(...),
@@ -269,7 +270,7 @@ async def register(
 
                 # Guardar archivo temporalmente
                 # Usar tempfile para nombres únicos y manejo más seguro
-                with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{voice_recording.filename}") as tmp:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=extension_segura(voice_recording.filename, ".wav")) as tmp:
                     temp_voice_file = tmp.name
                     content = await voice_recording.read()
                     if not content:
@@ -295,7 +296,6 @@ async def register(
 
                 # Extraer embedding
                 try:
-                    # Asegúrate de que preprocess_audio maneje el path correctamente
                     preprocess_audio(temp_voice_file) # Preprocesar el archivo temporal
                     voice_embedding = extract_embedding(temp_voice_file) # Extraer del archivo temporal
 
@@ -329,7 +329,7 @@ async def register(
                 os.makedirs(temp_dir)
 
             # Guardar archivo temporalmente
-            with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{face_photo.filename}") as tmp:
+            with tempfile.NamedTemporaryFile(delete=False, suffix=extension_segura(face_photo.filename, ".jpg")) as tmp:
                 temp_face_file = tmp.name
                 content = await face_photo.read()
                 if not content:
@@ -350,7 +350,6 @@ async def register(
 
         # Crear usuario
         logger.info("Creando usuario en MongoDB")
-        # Asegúrate de que create_user pueda manejar voice_embedding y voice_embeddings (lista)
         success = mongo_client.create_user(
             username=username,
             email=email,
@@ -417,7 +416,6 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
         logger.debug(f"Contraseña hasheada para login: {email}")
 
         # Verificar credenciales
-        # Asegúrate de que verify_user_credentials retorna un diccionario con 'email', 'username', 'voice_url', etc.
         user = mongo_client.verify_user_credentials(email, hashed_password)
         if not user:
             logger.warning(f"Credenciales incorrectas para: {email}")
@@ -481,7 +479,6 @@ async def login_with_voice(
             raise HTTPException(status_code=400, detail="El archivo de audio está vacío")
 
         # Buscar usuario por email
-        # Asegúrate de que get_user_by_email retorna un diccionario
         user = mongo_client.get_user_by_email(email)
         if not user:
             logger.warning(f"Usuario no encontrado: {email}")
@@ -499,7 +496,7 @@ async def login_with_voice(
             os.makedirs(temp_dir)
 
         # Guardar el archivo temporal de la grabación
-        with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{voice_recording.filename}") as tmp:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=extension_segura(voice_recording.filename, ".wav")) as tmp:
             temp_file = tmp.name
             tmp.write(content) # Escribir el contenido ya leído
             logger.info(f"Archivo de voz guardado: {temp_file} ({content_size} bytes)")
@@ -510,16 +507,13 @@ async def login_with_voice(
         # from voice_processing import verify_voice as voice_verifier # Esto importa la función, no una instancia de router
 
         # Preprocesar audio y extraer embedding
-        # Asegúrate de que estas funciones estén correctamente definidas en voice_processing.py
         from voice_processing import preprocess_audio, extract_embedding
 
         try:
             # Preprocesar audio
-            # Asegúrate de que preprocess_audio maneje el path correctamente
             preprocess_audio(temp_file)
 
             # Extraer embedding
-            # Asegúrate de que extract_embedding maneje el path correctamente y retorne un numpy array o None
             input_embedding = extract_embedding(temp_file)
 
             if input_embedding is None:
@@ -530,7 +524,6 @@ async def login_with_voice(
                 )
 
             # Obtener embeddings del usuario desde MongoDB
-            # Asegúrate de que get_user_voice_data retorna un diccionario con 'voice_embedding' y 'voice_embeddings'
             user_voice_data = mongo_client.get_user_voice_data(email)
 
             # Verificar contra múltiples embeddings y tomar el mejor resultado
@@ -561,7 +554,7 @@ async def login_with_voice(
 
             # Verificar contra la galería de embeddings procesados
             if processed_stored_embeddings:
-                from voice_processing import compare_voices # Asegúrate de que compare_voices esté aquí
+                from voice_processing import compare_voices
                 for stored_embedding_np in processed_stored_embeddings:
                     result = compare_voices(input_embedding, stored_embedding_np)
                     if result["similarity"] > best_similarity:
@@ -575,7 +568,6 @@ async def login_with_voice(
 
 
             # Verificar si la voz coincide (usando el mejor resultado de similitud)
-            # Asegúrate de que VOICE_SIMILARITY_THRESHOLD esté importado y sea un valor numérico
             if not is_match or best_similarity < VOICE_SIMILARITY_THRESHOLD:
                 logger.warning(f"Similitud insuficiente: {best_similarity:.2f} < {VOICE_SIMILARITY_THRESHOLD}")
                 raise HTTPException(status_code=401, detail="La voz no coincide")
@@ -586,7 +578,6 @@ async def login_with_voice(
             # Crear token
             access_token = create_access_token(data={"sub": email})
 
-            # Asegúrate de que user es un diccionario y contiene los campos necesarios
             return LoginResponse(
                 access_token=access_token,
                 token_type="bearer",
@@ -630,7 +621,6 @@ async def login_with_voice(
 @router.get("/me", response_model=LoginResponse)
 async def read_users_me(current_user: dict = Depends(get_current_user)):
     # get_current_user debe retornar un diccionario con los datos del usuario
-    # Asegúrate de que current_user contiene 'email', 'username', 'voice_url', 'face_url'
     return LoginResponse(
         access_token="", # No retornamos el token de acceso aquí por seguridad (ya lo tiene el frontend)
         token_type="bearer",
@@ -665,7 +655,6 @@ async def login_face(
             raise HTTPException(status_code=400, detail="La foto está vacía")
 
         # Buscar usuario por email
-        # Asegúrate de que get_user_by_email retorna un diccionario
         user = mongo_client.get_user_by_email(email)
         if not user:
             logger.warning(f"Usuario no encontrado: {email}")
@@ -684,7 +673,7 @@ async def login_face(
             os.makedirs(temp_dir)
 
         # Guardar el archivo temporal de la foto recibida
-        with tempfile.NamedTemporaryFile(delete=False, suffix=f"_{face_photo.filename}") as tmp:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=extension_segura(face_photo.filename, ".jpg")) as tmp:
             temp_file_received = tmp.name
             tmp.write(content) # Escribir el contenido ya leído
             logger.info(f"Foto recibida guardada: {temp_file_received} ({content_size} bytes)")
@@ -717,7 +706,6 @@ async def login_face(
             # Generar token de acceso
             access_token = create_access_token(data={"sub": email})
             logger.info(f"Login exitoso para: {email}")
-            # Asegúrate de que user es un diccionario y contiene los campos necesarios
             return LoginResponse(
                 access_token=access_token,
                 token_type="bearer",
@@ -759,40 +747,9 @@ async def login_face(
                 logger.warning(f"No se pudo eliminar archivo temporal de foto registrada {temp_file_registered}: {str(e)}")
 
 
-# --- ENDPOINT CORREGIDO user_by_email ---
-@router.get("/user_by_email", response_model=UserResponseModel) # <-- Usamos el modelo Pydantic aquí
-async def user_by_email(email: str):
-    """
-    Obtiene los datos básicos de un usuario por su email.
-    Retorna el ID del usuario como string.
-    """
-    logger.info(f"GET /auth/user_by_email para email: {email}")
-    # Asumimos que mongo_client.get_user_by_email retorna un DICCIONARIO de PyMongo
-    user_document = mongo_client.get_user_by_email(email)
-
-    if not user_document:
-        logger.warning(f"Usuario no encontrado para email: {email}")
-        # FastAPI maneja esta excepción y retorna un 404
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-
-    # --- EXPLICIT CONVERSION TO STRING ---
-    # This is a fallback in case json_encoders is not working as expected
-    if isinstance(user_document, dict) and '_id' in user_document and isinstance(user_document['_id'], ObjectId):
-        user_document['_id'] = str(user_document['_id'])
-        logger.debug(f"DEBUG BACKEND: Converted ObjectId to string for _id: {user_document['_id']}")
-    # Note: If user_document is not a dict but some custom object, this check needs adjustment.
-    # Assuming it's a dict based on typical PyMongo find_one results.
-    # ------------------------------------
-
-
-    logger.info(f"Usuario encontrado y listo para serializar: {email}")
-    # Return the potentially modified dictionary
-    # Pydantic will still validate against UserResponseModel,
-    # but _id should now be a string, matching the 'id: str' field.
-    return user_document
-
-
-# Asegúrate de que este router esté incluido en tu aplicación FastAPI principal
-# En tu archivo main.py o app.py:
-# from .auth import router as auth_router # Ajusta la importación según tu estructura
-# app.include_router(auth_router, prefix="/auth")
+@router.get("/user_by_email", response_model=UserResponseModel)
+async def user_by_email(email: str, current_user: dict = Depends(get_current_user)):
+    """Devuelve los datos básicos de la cuenta con la sesión iniciada."""
+    if email != current_user["email"]:
+        raise HTTPException(status_code=403, detail="Solo puedes consultar tu propia cuenta")
+    return {**current_user, "_id": str(current_user["_id"])}

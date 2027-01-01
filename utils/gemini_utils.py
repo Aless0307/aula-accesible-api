@@ -57,7 +57,7 @@ async def get_gemini_feedback(problem_text: str, user_answer: str) -> dict | Non
 
     try:
         model = genai.GenerativeModel(
-            model_name="gemini-1.5-flash", # Asegúrate que este sea el modelo correcto
+            model_name="gemini-1.5-flash",
             generation_config=generation_config,
             safety_settings=safety_settings
         )

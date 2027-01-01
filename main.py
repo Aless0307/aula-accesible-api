@@ -21,27 +21,25 @@ from auth import router as auth_router
 from voice_processing import router as voice_router
 from groq_utils import router as groq_router
 from routes import accessibility
-from routers import logic # <--- AÑADIR ESTA IMPORTACIÓN
+from routers import logic
 
 # Importaciones que podrían estar faltando (si no están ya)
 try:
-    from azure_storage import get_azure_status, verify_azure_storage, reset_connection
+    from azure_storage import get_azure_status
 except ImportError:
     # Manejar si el módulo no existe o no se necesita
     def get_azure_status(): return "not configured"
-    def verify_azure_storage(): return False
-    def reset_connection(): pass
     logging.warning("Módulo azure_storage no encontrado, usando funciones dummy.")
 
 try:
-    from insightface.app import FaceAnalysis # Asegúrate que esta importación sea necesaria y correcta
+    from insightface.app import FaceAnalysis
 except ImportError:
      logging.warning("Módulo insightface.app no encontrado.")
-     FaceAnalysis = None # Definir como None si no se encuentra
+     FaceAnalysis = None
 
 # --- FIN IMPORTACIONES ---
 
-# Configurar logger (tu código existente)
+# Configurar logger
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
@@ -51,10 +49,9 @@ for noisy_logger in ['numba', 'numba.core', 'numba.core.byteflow', 'matplotlib',
     logging.getLogger(noisy_logger).setLevel(logging.WARNING)
 logger = logging.getLogger("main")
 logger.setLevel(logging.INFO)
-logger.error("=" * 50)
-logger.error(f"INICIANDO APLICACIÓN EN {ENVIRONMENT}") # Mensaje ajustado
-# ... (otros logs de inicio) ...
-logger.error("=" * 50)
+logger.info("=" * 50)
+logger.info(f"INICIANDO APLICACIÓN EN {ENVIRONMENT}")
+logger.info("=" * 50)
 
 
 app = FastAPI(
@@ -63,13 +60,13 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# Configurar CORS (tu código existente)
+# Configurar CORS
 app.add_middleware(
     CORSMiddleware,
     **CORS_CONFIG
 )
 
-# Middleware para medir tiempo (tu código existente)
+# Middleware para medir tiempo
 @app.middleware("http")
 async def log_requests(request: Request, call_next):
     start_time = time.time()
@@ -94,8 +91,7 @@ async def log_requests(request: Request, call_next):
     except Exception as e:
         process_time = time.time() - start_time
         error_msg = str(e)
-        logger.error(f"Error en {method} {path}: {error_msg}", exc_info=True) # Añadir exc_info para más detalle
-        # ... (manejo de error Azure existente) ...
+        logger.error(f"Error en {method} {path}: {error_msg}", exc_info=True)
         return JSONResponse(status_code=500, content={"detail": "Error interno del servidor."})
 
 
@@ -113,31 +109,16 @@ async def check_status():
     return {"status": "online", "azure_storage": get_azure_status()}
 
 # --- Incluir Routers ---
-app.include_router(auth_router, prefix="/auth", tags=["Authentication"]) # OK
-app.include_router(voice_router, prefix="/voice", tags=["Voice Processing"]) # OK
-app.include_router(groq_router, prefix="/groq", tags=["Groq AI"]) # OK
-app.include_router(accessibility.router, prefix="/api", tags=["Accessibility"]) # OK - ¿Prefijo correcto?
+app.include_router(auth_router, prefix="/auth", tags=["Authentication"])
+app.include_router(voice_router, prefix="/voice", tags=["Voice Processing"])
+app.include_router(groq_router, prefix="/groq", tags=["Groq AI"])
+app.include_router(accessibility.router, prefix="/api", tags=["Accessibility"])
 
-# --- ¡¡AÑADIR ESTA LÍNEA!! ---
 # Incluye las rutas de routers/logic.py bajo /auth/api
 app.include_router(logic.router, prefix="/auth/api", tags=["Logic Problems"])
-# --- FIN LÍNEA A AÑADIR ---
 
 
-# --- Rutas Administrativas (Opcional) ---
-@app.post("/admin/reconnect-azure")
-async def reconnect_azure():
-    success = verify_azure_storage()
-    status = get_azure_status()
-    if success: return {"message": "Conexión Azure OK", "status": status}
-    else: return JSONResponse(status_code=503, content={"message": "Fallo conexión Azure", "status": status})
-
-@app.post("/admin/reset-azure")
-async def reset_azure():
-    reset_connection()
-    return {"message": "Conexión Azure reiniciada"}
-
-# --- Ejecutar Servidor (tu código existente) ---
+# --- Ejecutar Servidor ---
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(

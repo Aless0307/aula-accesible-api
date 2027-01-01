@@ -407,7 +407,7 @@ class MongoDBClient:
             ]
 
             # Ejecutar la agregación en la colección de problemas (ejercicios)
-            problem_collection = self._db.ejercicios # Asumiendo que la colección de problemas se llama 'ejercicios'
+            problem_collection = self._db.ejercicios
 
             # --- Añadir Logging del pipeline ---
             logger.debug(f"[{user_id}] Pipeline de agregación: {pipeline}")

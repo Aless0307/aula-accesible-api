@@ -4,6 +4,9 @@ import numpy as np
 import librosa
 import io
 import os
+import re
+import tempfile
+import uuid
 import logging
 import time
 import traceback
@@ -757,6 +760,14 @@ def store_multiple_embeddings(user_email, voice_recording_path, voice_url):
             except Exception as e:
                 logger.error(f"Error al eliminar archivo original {voice_recording_path}: {str(e)}")
 
+def ruta_temporal(nombre: str | None) -> str:
+    """Ruta única para un archivo recibido. Del nombre original solo se conserva la extensión."""
+    extension = os.path.splitext(nombre or "")[1].lower()
+    if not re.fullmatch(r"\.[a-z0-9]{1,5}", extension):
+        extension = ".wav"
+    return os.path.join(tempfile.gettempdir(), f"voz_{uuid.uuid4().hex}{extension}")
+
+
 @router.post("/extract-embedding")
 async def extract_voice_embedding(voice_recording: UploadFile = File(...)):
     """
@@ -773,7 +784,7 @@ async def extract_voice_embedding(voice_recording: UploadFile = File(...)):
         logger.info("Extrayendo embedding de voz")
         
         # Guardar archivo temporalmente
-        temp_file_path = f"temp_{voice_recording.filename}"
+        temp_file_path = ruta_temporal(voice_recording.filename)
         with open(temp_file_path, "wb") as temp_file:
             content = await voice_recording.read()
             temp_file.write(content)
@@ -816,14 +827,14 @@ async def compare_voice_samples(
         compare_threshold = threshold if threshold is not None else VOICE_SIMILARITY_THRESHOLD
         
         # Procesar primera voz
-        temp_path1 = f"temp_{voice1.filename}"
+        temp_path1 = ruta_temporal(voice1.filename)
         with open(temp_path1, "wb") as temp_file:
             content = await voice1.read()
             temp_file.write(content)
         embedding1 = extract_embedding(temp_path1)
         
         # Procesar segunda voz
-        temp_path2 = f"temp_{voice2.filename}"
+        temp_path2 = ruta_temporal(voice2.filename)
         with open(temp_path2, "wb") as temp_file:
             content = await voice2.read()
             temp_file.write(content)
@@ -876,7 +887,7 @@ async def register_voice(
         logger.info(f"Registrando nueva voz para: {current_user['email']}")
         
         # Guardar archivo temporalmente
-        temp_file_path = f"temp_{voice_recording.filename}"
+        temp_file_path = ruta_temporal(voice_recording.filename)
         with open(temp_file_path, "wb") as temp_file:
             content = await voice_recording.read()
             if not content:
@@ -1031,7 +1042,7 @@ async def verify_voice(
         logger.info(f"Verificando voz para {user_email}")
         
         # Guardar archivo temporalmente
-        temp_file_path = f"temp_{voice_recording.filename}"
+        temp_file_path = ruta_temporal(voice_recording.filename)
         with open(temp_file_path, "wb") as temp_file:
             content = await voice_recording.read()
             temp_file.write(content)
@@ -1084,93 +1095,6 @@ async def verify_voice(
         
     except Exception as e:
         logger.error(f"Error al verificar voz: {str(e)}")
-        raise HTTPException(
-            status_code=500,
-            detail="Error al procesar el archivo de voz"
-        )
-
-@router.post("/analyze", status_code=200)
-async def analyze_voice(
-    voice_recording: UploadFile = File(...),
-    # Importar get_current_user localmente para evitar circularidad
-    current_user: dict = None
-):
-    """
-    Analiza una grabación de voz y devuelve su embedding.
-    
-    Args:
-        voice_recording: Archivo de audio a analizar
-        current_user: Usuario actual (opcional)
-        
-    Returns:
-        dict: Información del análisis de voz
-    """
-    # Verificar si resemblyzer está disponible
-    if not RESEMBLYZER_AVAILABLE:
-        raise HTTPException(
-            status_code=503,
-            detail="El servicio de análisis de voz no está disponible. Instale resemblyzer==0.1.0."
-        )
-        
-    try:
-        # Verificar si se requiere autenticación
-        if current_user is None:
-            # Importar localmente para evitar importación circular
-            from utils.auth_utils import get_current_user
-            from fastapi import Depends
-            
-            # Obtener el usuario actual si se requiere
-            current_user = Depends(get_current_user)
-        
-        logger.info("Extrayendo embedding de voz")
-        
-        # Guardar archivo temporalmente
-        temp_file_path = f"temp_{voice_recording.filename}"
-        with open(temp_file_path, "wb") as temp_file:
-            content = await voice_recording.read()
-            temp_file.write(content)
-            
-        # Preprocesar audio
-        preprocess_audio(temp_file_path)
-        
-        # Extraer embedding
-        embedding = extract_embedding(temp_file_path)
-        
-        # Analizar calidad del audio
-        audio, sr = librosa.load(temp_file_path, sr=None)
-        
-        # Calcular relación señal-ruido (SNR)
-        signal_power = np.mean(audio**2)
-        noise_sample = audio[:int(0.1*sr)]  # Asumir que los primeros 100ms son ruido
-        noise_power = np.mean(noise_sample**2)
-        snr = 10 * np.log10(signal_power/noise_power) if noise_power > 0 else 100
-        
-        # Eliminar archivo temporal
-        os.remove(temp_file_path)
-        
-        quality_assessment = "buena"
-        recommendations = []
-        
-        if snr < 15:
-            quality_assessment = "baja"
-            recommendations.append("Grabar en un entorno más silencioso")
-            
-        if len(audio) / sr < 2:
-            quality_assessment = "baja"
-            recommendations.append("La grabación es demasiado corta, hablar durante al menos 2 segundos")
-            
-        return {
-            "embedding": embedding,
-            "audio_quality": {
-                "assessment": quality_assessment,
-                "snr": float(snr),
-                "duration": float(len(audio) / sr),
-                "recommendations": recommendations
-            }
-        }
-        
-    except Exception as e:
-        logger.error(f"Error al extraer embedding: {str(e)}")
         raise HTTPException(
             status_code=500,
             detail="Error al procesar el archivo de voz"
